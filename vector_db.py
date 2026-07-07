@@ -54,6 +54,19 @@ class VectorDB:
                 "Fournissez des chunks à VectorDB(chunks=...) pour indexer un corpus."
             )
 
+    def _encoder(self, textes, avec_barre_progression=False):
+        """
+        Point d'entrée UNIQUE pour tout encodage (indexation ET recherche).
+        Garantit que les mêmes paramètres (normalisation, modèle) sont
+        toujours utilisés, qu'on encode 200 chunks ou une seule question.
+        """
+        return self.embedding_model.encode(
+            textes,
+            batch_size=32,
+            normalize_embeddings=True,  # cf. cours section 3 : cohérence obligatoire indexation/recherche
+            show_progress_bar=avec_barre_progression,
+        )
+
     def _recharger_base_existante(self):
         """Recharge le modèle d'embedding utilisé à l'indexation (lu dans les métadonnées)."""
         nom_modele_stocke = self.collection.metadata["embedding_model"]
@@ -73,12 +86,7 @@ class VectorDB:
         textes = [chunk["text"] for chunk in chunks]
 
         print(f"[VectorDB] Encodage de {len(textes)} chunks...")
-        vecteurs = self.embedding_model.encode(
-            textes,
-            batch_size=32,
-            normalize_embeddings=True,  # cf. cours section 3 : normalisation = similarité cosinus fiable
-            show_progress_bar=True,
-        )
+        vecteurs = self._encoder(textes, avec_barre_progression=True)
 
         self.collection.add(
             ids=[chunk["id"] for chunk in chunks],
@@ -93,13 +101,11 @@ class VectorDB:
 
     def retrieve(self, question, n=3):
         """
-        Encode la question avec le MÊME modèle que celui utilisé à l'indexation,
-        puis renvoie les n chunks les plus proches avec leurs métadonnées.
+        Encode la question avec le MÊME modèle et les MÊMES paramètres
+        que ceux utilisés à l'indexation (via _encoder), puis renvoie
+        les n chunks les plus proches avec leurs métadonnées.
         """
-        vecteur_question = self.embedding_model.encode(
-            [question],
-            normalize_embeddings=True,
-        )
+        vecteur_question = self._encoder([question])
         resultats = self.collection.query(
             query_embeddings=vecteur_question.tolist(),
             n_results=n,
