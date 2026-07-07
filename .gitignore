@@ -221,3 +221,5 @@ __marimo__/
 # Mini-RAG specific
 .env
 chroma_db/
+# Données locales fournies par le prof (non versionnées)
+data/
