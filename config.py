@@ -4,6 +4,9 @@ EMBEDDING_MODEL_NAME = "distiluse-base-multilingual-cased-v2"
 # Modèle de génération (LLM) via Groq
 LLM_MODEL_NAME = "llama-3.3-70b-versatile"
 
+# Modèle de modération dédié (famille "safeguard"), pour détecter les prompt injections
+MODERATION_MODEL_NAME = "openai/gpt-oss-safeguard-20b"
+
 # Chemin de persistance de la base vectorielle ChromaDB
 CHROMA_DB_PATH = "./chroma_db"
 
