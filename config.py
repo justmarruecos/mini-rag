@@ -7,6 +7,9 @@ LLM_MODEL_NAME = "llama-3.3-70b-versatile"
 # Chemin de persistance de la base vectorielle ChromaDB
 CHROMA_DB_PATH = "./chroma_db"
 
+# Chemin du corpus CSV fourni (données locales, non versionnées)
+CORPUS_CSV_PATH = "./data/05_corpus_rag.csv"
+
 # Nom de la collection ChromaDB
 COLLECTION_NAME = "faits_absurdes"
 
